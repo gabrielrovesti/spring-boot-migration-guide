@@ -47,14 +47,16 @@
             <artifactId>h2</artifactId>
             <scope>runtime</scope>
         </dependency>
-        <!-- Boot 4.x introduces per-technology test starters (e.g. a webmvc-specific
-             one). The exact artifact name for that wasn't confirmed against the live
-             4.1.0 BOM when this was written — kept as the general starter here
-             deliberately rather than guessing. Worth tightening once verified;
-             see the "Verification status" note in the top-level README. -->
+        <!-- Confirmed via github.com/spring-projects/spring-boot issue #48253's own
+             dependency tree output: spring-boot-starter-webmvc-test transitively pulls
+             in spring-boot-starter-jackson-test (ObjectMapper) and MockMvc support.
+             The generic spring-boot-starter-test alone does NOT provide these once you're
+             on the modular spring-boot-starter-webmvc — this is the corrected version of
+             an earlier, wrong guess; see README "Verification status" for the failed
+             CI run this fixes. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
