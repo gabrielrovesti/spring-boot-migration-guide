@@ -1,0 +1,47 @@
+name: Build
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  schedule:
+    # Re-verify monthly: catches artifact removals/BOM drift on Maven Central
+    # independent of any push to this repo.
+    - cron: '0 6 1 * *'
+  workflow_dispatch:
+
+jobs:
+  build-head:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+      - name: Build and test
+        working-directory: ./app
+        run: mvn -B verify
+
+  build-tags:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [2.7-baseline, 3.5-bridge, 4.1-target]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+      - name: Build and test tag ${{ matrix.ref }}
+        working-directory: ./app
+        run: mvn -B verify
