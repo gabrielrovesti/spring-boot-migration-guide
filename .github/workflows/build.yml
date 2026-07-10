@@ -2,9 +2,9 @@ name: Build
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "master" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "master" ]
   schedule:
     # Re-verify monthly: catches artifact removals/BOM drift on Maven Central
     # independent of any push to this repo.
