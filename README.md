@@ -1,4 +1,4 @@
-# Spring Boot Migration Field Guide 
+# spring-boot-migration-guide
 
 Reference and runnable demo for the two breaking-change migrations most Java/Spring
 teams are navigating in 2026: **2.7 → 3.x** (javax → jakarta) and **3.5 → 4.x**
@@ -19,7 +19,7 @@ Two things live here, deliberately kept together:
    |---|---|---|
    | `2.7-baseline` | 2.7.18 | Starting point: javax namespace, `authorizeRequests()`/`antMatchers()` |
    | `3.5-bridge` | 3.5.16 | jakarta namespace, `authorizeHttpRequests()`/`requestMatchers()` |
-   | `4.1-target` | 4.1.0 | Modular starter (`spring-boot-starter-webmvc`) |
+   | `4.1-target` | 4.1.0 | Modular starter (`spring-boot-starter-webmvc`, `spring-boot-starter-webmvc-test`) |
 
    `git diff 2.7-baseline..3.5-bridge -- app` shows the real diff for the first hop;
    `git diff 3.5-bridge..4.1-target -- app` shows the second. That's the point — it's
@@ -27,39 +27,22 @@ Two things live here, deliberately kept together:
 
 ## Verification status — read this before trusting the code
 
-This repository was assembled without direct access to Maven Central, so **the `app/`
-code has not been compiled locally**. It's written conservatively, sticking to
-long-stable Spring MVC / Spring Data / Spring Security APIs rather than anything from
-the newest, least-documented corners of Boot 4.x (Jackson 3 custom serializers,
-per-slice test starters), specifically to minimize the chance of an unverified error.
+There is no CI in this repo. Verify locally before relying on any tag:
 
-The `.github/workflows/build.yml` CI is the actual verification mechanism: it builds
-`main` on every push, and separately re-checks out and rebuilds **all three tags** on
-every push plus a monthly schedule (to catch upstream artifact drift independent of
-any change here). Treat the first green CI run after this is pushed as the real
-"does this work" answer, and treat this note as a flag to review the diff closely
-before merging anything — not as a disclaimer to wave away.
+```bash
+git checkout 2.7-baseline && cd app && mvn -q verify && cd ..
+git checkout 3.5-bridge   && cd app && mvn -q verify && cd ..
+git checkout 4.1-target   && cd app && mvn -q verify && cd ..
+```
 
-One specific area flagged as uncertain in code comments: the exact naming of Spring
-Boot 4.x's per-technology test starters (e.g. whether it's
-`spring-boot-starter-webmvc-test` or something else) is based on a secondary source,
-not the official BOM. `app/pom.xml` at the `4.1-target` tag keeps the general
-`spring-boot-starter-test` rather than guessing at a specific name — worth tightening
-once you've confirmed it against the live 4.1.0 BOM.
-
-## Naming
-
-This README and the repo folder are using a placeholder title. Options worth
-considering, to finalize together:
-
-- `spring-boot-migration-guide` — plain, searchable, does what it says
-- `spring-boot-field-guide` — signals "practitioner notes," not "official docs mirror"
-- `jakarta-and-beyond` — cute, less discoverable in search
-- Something under your existing naming convention if you want it to sit alongside
-  `UniPD-Swiss-Knife-Notes-Slides` as a personal-brand series
-
-Plain and searchable (first option) is probably the better bet if the goal is for
-strangers to find it via search rather than just people who already know you.
+Known history worth knowing before you do: the `4.1-target` tag originally shipped
+with the generic `spring-boot-starter-test` dependency, which does **not** provide
+MockMvc or Jackson once the app is on the modular `spring-boot-starter-webmvc` —
+it was replaced with `spring-boot-starter-webmvc-test`. That fix has not been
+confirmed by a clean, unambiguous passing build — run `mvn verify` yourself on this
+tag before treating it as working. If it still fails, check the exact compiler error
+first (missing symbol vs. dependency-resolution failure are different problems with
+different fixes) rather than adding more dependencies speculatively.
 
 ## License
 
