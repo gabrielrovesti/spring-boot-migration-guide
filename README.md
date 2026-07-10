@@ -1,4 +1,4 @@
-# Spring Boot Migration Field Guide *(working title — see "Naming" below)*
+# Spring Boot Migration Field Guide 
 
 Reference and runnable demo for the two breaking-change migrations most Java/Spring
 teams are navigating in 2026: **2.7 → 3.x** (javax → jakarta) and **3.5 → 4.x**
