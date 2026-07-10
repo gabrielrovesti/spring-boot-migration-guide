@@ -2,13 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [ "master" ]
   pull_request:
-    branches: [ "master" ]
-  schedule:
-    # Re-verify monthly: catches artifact removals/BOM drift on Maven Central
-    # independent of any push to this repo.
-    - cron: '0 6 1 * *'
   workflow_dispatch:
 
 jobs:
